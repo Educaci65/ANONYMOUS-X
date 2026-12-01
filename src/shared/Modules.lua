@@ -1,39 +1,49 @@
--- ANONYMOUS X | Module Loader
--- Place in: ReplicatedStorage > ANONYMOUSX > Shared > Modules
+--[[
+	ANONYMOUS X - Modules
+]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Modules = {}
 
-local root = ReplicatedStorage:WaitForChild("ANONYMOUSX", 10)
-if not root then
-	error("[ANONYMOUS X] Root folder ANONYMOUSX not found in ReplicatedStorage")
+local ROOT = ReplicatedStorage:WaitForChild("ANONYMOUSX", 10)
+if not ROOT then
+	warn("[ANONYMOUS X] ReplicatedStorage.ANONYMOUSX not found. Check installation.")
 end
 
-local Shared = root:WaitForChild("Shared")
-local Features = root:WaitForChild("Features", 5)
+function Modules.GetShared(name: string): ModuleScript?
+	if not ROOT then return nil end
+	local shared = ROOT:FindFirstChild("Shared")
+	if not shared then return nil end
+	return shared:FindFirstChild(name)
+end
 
-function Modules.GetShared(name: string)
-	local module = Shared:FindFirstChild(name)
-	if not module then
+function Modules.GetFeature(name: string): ModuleScript?
+	if not ROOT then return nil end
+	local features = ROOT:FindFirstChild("Features")
+	if not features then return nil end
+	return features:FindFirstChild(name)
+end
+
+function Modules.RequireShared(name: string): any
+	local mod = Modules.GetShared(name)
+	if not mod then
 		error("[ANONYMOUS X] Shared module not found: " .. name)
 	end
-	return require(module)
+	return require(mod)
 end
 
-function Modules.GetFeature(name: string)
-	if not Features then
-		error("[ANONYMOUS X] Features folder not found")
-	end
-	local module = Features:FindFirstChild(name)
-	if not module then
+function Modules.RequireFeature(name: string): any
+	local mod = Modules.GetFeature(name)
+	if not mod then
 		error("[ANONYMOUS X] Feature module not found: " .. name)
 	end
-	return require(module)
+	return require(mod)
 end
 
--- Convenience
-Modules.Config = Modules.GetShared("Config")
-Modules.Utilities = Modules.GetShared("Utilities")
+function Modules.GetRemotes(): Folder?
+	if not ROOT then return nil end
+	return ROOT:FindFirstChild("Remotes")
+end
 
 return Modules
