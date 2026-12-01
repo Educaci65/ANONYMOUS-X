@@ -1,70 +1,68 @@
--- ANONYMOUS X | Shared Configuration
--- Version: 1.0.0
--- Place this ModuleScript in: ReplicatedStorage > ANONYMOUSX > Shared > Config
+--[[
+	ANONYMOUS X - Config
+	Central configuration. Edit values here only.
+]]
 
 local Config = {}
 
 Config.Version = "1.0.0"
 Config.ProjectName = "ANONYMOUS X"
-Config.Author = "ANONYMOUS X Team"
 
 -- Theme (Black & Red)
 Config.Theme = {
 	Background = Color3.fromRGB(12, 12, 14),
 	Surface = Color3.fromRGB(22, 22, 26),
-	SurfaceElevated = Color3.fromRGB(32, 32, 38),
-	Primary = Color3.fromRGB(220, 38, 38),      -- Red
-	PrimaryHover = Color3.fromRGB(185, 28, 28),
-	PrimaryDark = Color3.fromRGB(153, 27, 27),
-	TextPrimary = Color3.fromRGB(255, 255, 255),
-	TextSecondary = Color3.fromRGB(180, 180, 190),
-	TextMuted = Color3.fromRGB(120, 120, 130),
+	SurfaceHover = Color3.fromRGB(32, 32, 38),
+	Border = Color3.fromRGB(45, 45, 55),
+	Accent = Color3.fromRGB(220, 38, 38),
+	AccentHover = Color3.fromRGB(248, 60, 60),
+	AccentDark = Color3.fromRGB(160, 25, 25),
+	TextPrimary = Color3.fromRGB(245, 245, 245),
+	TextSecondary = Color3.fromRGB(160, 160, 170),
 	Success = Color3.fromRGB(34, 197, 94),
 	Warning = Color3.fromRGB(234, 179, 8),
 	Error = Color3.fromRGB(239, 68, 68),
-	Border = Color3.fromRGB(50, 50, 58),
-	Accent = Color3.fromRGB(220, 38, 38),
+	SidebarWidth = 220,
 }
 
--- GUI Settings
+-- GUI
 Config.GUI = {
-	MainSize = UDim2.new(0, 420, 0, 620),       -- Base size (scales on mobile)
-	MinSize = UDim2.new(0, 320, 0, 480),
-	CornerRadius = UDim.new(0, 12),
-	ButtonCorner = UDim.new(0, 8),
-	AnimationSpeed = 0.25,
-	SidebarWidth = 64,
-	HeaderHeight = 52,
+	DefaultSize = UDim2.fromOffset(780, 520),
+	MinSize = Vector2.new(360, 420),
+	MaxSize = Vector2.new(1100, 720),
+	CornerRadius = UDim.new(0, 10),
+	AnimationSpeed = 0.22,
+	MobileBreakpoint = 500,
 }
 
--- DataStore
+-- Data
 Config.DataStore = {
 	Name = "AnonymousX_PlayerData_v1",
-	KeyPrefix = "Player_",
-	AutoSaveInterval = 60, -- seconds
+	AutoSaveInterval = 60,
 	MaxRetries = 3,
 }
 
--- Rate Limits (server side)
-Config.RateLimits = {
-	Teleport = 2,          -- seconds between teleports
-	Purchase = 1,
-	DataSave = 5,
-	DeviceOperation = 1,
-}
-
--- Economy defaults
+-- Economy
 Config.Economy = {
-	StartingBalance = 0,
-	CurrencyName = "Cash",
-	CurrencySymbol = "$",
+	StartingBalance = 5000,
+	MaxBalance = 1e12,
+	MinTransaction = 1,
 }
 
--- Teleport defaults (own experiences only)
+-- Rate limits (seconds)
+Config.RateLimits = {
+	Purchase = 0.8,
+	Teleport = 1.5,
+	DeviceRegister = 0.4,
+	BoxRegister = 0.4,
+	General = 0.3,
+}
+
+-- Teleport
 Config.Teleport = {
-	ConfirmationRequired = true,
-	MaxHistory = 30,
-	MaxFavorites = 20,
+	RequireConfirmation = true,
+	MaxHistory = 40,
+	MaxFavorites = 15,
 }
 
 -- Device Flipping
@@ -73,16 +71,20 @@ Config.DeviceFlipping = {
 	MaxHistory = 100,
 }
 
--- Christmas Event (user must fill real data)
+-- Christmas Event
 Config.Christmas = {
-	Enabled = false, -- Enable when event is active
-	MaxBoxes = 50,
+	MaxBoxes = 150,
+	MaxOpenings = 300,
 }
 
 -- Shop
 Config.Shop = {
-	MaxItems = 100,
-	AllowDuplicates = false,
+	MaxTransactionHistory = 80,
+}
+
+-- Statistics
+Config.Statistics = {
+	RefreshInterval = 5,
 }
 
 return Config

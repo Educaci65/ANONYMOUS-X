@@ -1,70 +1,66 @@
--- ANONYMOUS X | Shared Utilities
--- Place in: ReplicatedStorage > ANONYMOUSX > Shared > Utilities
+--[[
+	ANONYMOUS X - Utilities
+	Shared helper functions (client + server safe).
+]]
 
 local Utilities = {}
 
-local HttpService = game:GetService("HttpService")
-
--- Safe pcall wrapper
-function Utilities.SafeCall(fn, ...)
-	local success, result = pcall(fn, ...)
-	if not success then
-		warn("[ANONYMOUS X] SafeCall error:", result)
-		return false, result
+function Utilities.DeepCopy(original: any): any
+	if type(original) ~= "table" then
+		return original
 	end
-	return true, result
-end
-
--- Deep copy table
-function Utilities.DeepCopy(original)
 	local copy = {}
 	for k, v in pairs(original) do
-		if type(v) == "table" then
-			copy[k] = Utilities.DeepCopy(v)
-		else
-			copy[k] = v
-		end
+		copy[Utilities.DeepCopy(k)] = Utilities.DeepCopy(v)
 	end
 	return copy
 end
 
--- Format money
-function Utilities.FormatMoney(amount: number): string
-	local formatted = string.format("%.2f", amount)
-	local k
-	while true do
-		formatted, k = string.gsub(formatted, "^(-?%d+)(%d%d%d)", "%1,%2")
-		if k == 0 then break end
+function Utilities.FormatNumber(n: number): string
+	if typeof(n) ~= "number" then return "0" end
+	local abs = math.abs(n)
+	if abs >= 1e12 then
+		return string.format("%.2fT", n / 1e12)
+	elseif abs >= 1e9 then
+		return string.format("%.2fB", n / 1e9)
+	elseif abs >= 1e6 then
+		return string.format("%.2fM", n / 1e6)
+	elseif abs >= 1e3 then
+		return string.format("%.1fK", n / 1e3)
 	end
-	return "$" .. formatted
+	return string.format("%.0f", n)
 end
 
--- Format percentage
-function Utilities.FormatPercent(value: number): string
-	return string.format("%.1f%%", value * 100)
+function Utilities.FormatMoney(n: number): string
+	return "$" .. Utilities.FormatNumber(n)
 end
 
--- Generate unique ID
-function Utilities.GenerateId(): string
-	return HttpService:GenerateGUID(false)
+function Utilities.FormatPercent(n: number): string
+	return string.format("%.1f%%", n)
 end
 
--- Timestamp now
-function Utilities.Now(): number
-	return os.time()
-end
-
--- Format date
-function Utilities.FormatDate(timestamp: number): string
-	return os.date("%Y-%m-%d %H:%M", timestamp)
-end
-
--- Clamp
 function Utilities.Clamp(value: number, min: number, max: number): number
 	return math.max(min, math.min(max, value))
 end
 
--- Table length (dictionary safe)
+function Utilities.GenerateId(prefix: string?): string
+	local p = prefix or "id"
+	return string.format("%s_%d_%d", p, os.time(), math.random(10000, 99999))
+end
+
+function Utilities.SafeCall(fn: (...any) -> ...any, ...): (boolean, ...any)
+	return pcall(fn, ...)
+end
+
+function Utilities.TimeAgo(timestamp: number): string
+	local diff = os.time() - timestamp
+	if diff < 60 then return "just now"
+	elseif diff < 3600 then return math.floor(diff / 60) .. "m ago"
+	elseif diff < 86400 then return math.floor(diff / 3600) .. "h ago"
+	else return math.floor(diff / 86400) .. "d ago"
+	end
+end
+
 function Utilities.TableLength(t: {[any]: any}): number
 	local count = 0
 	for _ in pairs(t) do
@@ -73,33 +69,8 @@ function Utilities.TableLength(t: {[any]: any}): number
 	return count
 end
 
--- Validate number
-function Utilities.IsValidNumber(value: any): boolean
-	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
-end
-
--- Simple debounce
-function Utilities.Debounce(func, waitTime: number)
-	local lastCall = 0
-	return function(...)
-		local now = tick()
-		if now - lastCall >= waitTime then
-			lastCall = now
-			return func(...)
-		end
-	end
-end
-
--- Calculate profit margin
-function Utilities.CalculateMargin(cost: number, sellPrice: number): number
-	if cost <= 0 then return 0 end
-	return (sellPrice - cost) / cost
-end
-
--- Calculate profit
-function Utilities.CalculateProfit(cost: number, sellPrice: number, quantity: number?): number
-	quantity = quantity or 1
-	return (sellPrice - cost) * quantity
+function Utilities.IsMobile(viewportSize: Vector2): boolean
+	return viewportSize.X < 500
 end
 
 return Utilities
